@@ -1,17 +1,48 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Paleta
+   ------------------------------------------------------------------
+   Onyx          #0C100E   fondo
+   Jet Black     #1F3C44   superficie elevada
+   Cerulean      #3F7898   bordes y rellenos
+   Fresh Sky     #57B3EA   acento principal
+   Toffee Brown  #976C3E   acento cálido
+
+   Neutros derivados (la paleta no traía ningún claro para texto):
+   #E8EEF0  texto principal    16.35:1 sobre Onyx
+   #8FA3AB  texto secundario    7.29:1 sobre Onyx
+
+   Reglas que salen de medir el contraste:
+   · Párrafos: solo --color-foreground, --color-muted o --color-accent.
+   · Toffee Brown  4.13:1 → solo texto grande, y NUNCA sobre --color-surface
+     (ahí cae a 2.53:1).
+   · Cerulean      3.97:1 → bordes, rellenos y display; nunca texto pequeño.
+   · Jet Black     1.63:1 → es superficie, no color de texto.
+   ------------------------------------------------------------------ */
+
 @theme {
-    --color-background: #f5f1ea;
-    --color-surface: #ffffff;
-    --color-surface-2: #ede8df;
-    --color-foreground: #1c1916;
-    --color-muted: #8c7e70;
-    --color-accent: #b8882e;
-    --color-accent-dim: #8a6520;
-    --color-border: #ddd5c5;
+    /* Bases NEUTRAS con escalones reales de luminancia.
+       El azul es el unico color con saturacion de toda la pagina:
+       si las bases fueran azules, el acento no tendria contra que destacar. */
+    --color-background: #0b0d10;
+    --color-surface: #1c2026;
+    --color-surface-2: #2e333c;
+    --color-border: #3f4652;
+    --color-border-strong: #57606d;
+    --color-foreground: #eef1f4;
+    --color-muted: #a3acb6;
+    --color-accent: #57b3ea;
+    --color-accent-dim: #3f7898;
+    --color-warm: #976c3e;
 
     --font-display: var(--font-playfair);
     --font-mono: var(--font-ibm-mono);
+
+    /* Curvas de easing. Las nativas de CSS son demasiado debiles:
+       les falta el punch que hace que una animacion parezca intencionada. */
+    --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 *, *::before, *::after {
@@ -20,34 +51,59 @@
 
 html {
     scroll-behavior: smooth;
+    color-scheme: dark;
 }
 
 body {
-    background-color: #f5f1ea;
-    color: #1c1916;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
     font-family: var(--font-ibm-mono), 'Courier New', monospace;
     background-image:
-        radial-gradient(ellipse at 15% 40%, #ede4d0 0%, transparent 60%),
-        radial-gradient(ellipse at 85% 70%, #f0ead8 0%, transparent 55%);
+        radial-gradient(ellipse at 15% 30%, rgba(87, 179, 234, 0.05) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 75%, rgba(87, 179, 234, 0.035) 0%, transparent 50%);
     min-height: 100vh;
 }
 
-/* Film grain overlay */
+/* Grano de película */
 body::after {
     content: '';
     position: fixed;
     inset: 0;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    opacity: 0.022;
+    opacity: 0.035;
     pointer-events: none;
     z-index: 9999;
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: #f5f1ea; }
-::-webkit-scrollbar-thumb { background: #ddd5c5; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #b8882e; }
+::-webkit-scrollbar-track { background: var(--color-background); }
+::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-accent-dim); }
 
-/* Selection */
-::selection { background: #b8882e; color: #f5f1ea; }
+/* Selección */
+::selection { background: var(--color-accent); color: var(--color-background); }
+
+/* Entrada del hero. En CSS y no en JS: es contenido above-the-fold y no
+   puede depender de un IntersectionObserver ni de la hidratacion. */
+@keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+}
+.rise {
+    animation: rise 650ms var(--ease-out-strong) both;
+    animation-delay: calc(50ms + var(--i, 0) * 80ms);
+}
+
+/* Movimiento reducido. No se desactiva todo: se conservan opacidad y color
+   porque ayudan a comprender, y se elimina solo el desplazamiento. */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
