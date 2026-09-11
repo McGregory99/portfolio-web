@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { COVER, community } from "./lib/curso";
 
 const socialLinks = [
     { name: "LinkedIn", icon: "/social/linkedin.svg", url: "https://linkedin.com/in/goyocancio" },
@@ -95,7 +96,7 @@ export default function Home() {
                     <Link
                         key={s.href}
                         href={s.href}
-                        className="group relative border border-border rounded-xl p-6 bg-surface hover:border-accent/50 transition-all duration-300 hover:-translate-y-1 overflow-hidden"
+                        className="group relative border border-border rounded-xl p-6 bg-surface overflow-hidden transition-[border-color,transform] duration-300 ease-out-strong hover:border-accent/50 hover:-translate-y-1 active:scale-[0.99]"
                     >
                         <span
                             className="absolute -top-4 -right-2 text-8xl font-black text-foreground/[0.03] select-none leading-none"
@@ -116,33 +117,85 @@ export default function Home() {
                 ))}
             </section>
 
-            {/* Curso destacado */}
+            {/* Formaciones */}
             <section>
                 <div className="flex items-center gap-4 mb-5">
-                    <p className="text-xs tracking-widest uppercase text-muted">Curso</p>
+                    <p className="text-xs tracking-widest uppercase text-muted">Formaciones</p>
                     <div className="flex-1 h-px bg-border" />
                 </div>
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border border-border rounded-xl p-6 bg-surface opacity-60 cursor-default">
-                    <div className="flex flex-col gap-2">
-                        <span className="text-xs tracking-widest uppercase text-accent">Python Web Dev</span>
-                        <h2
-                            className="text-xl font-bold text-foreground"
-                            style={{ fontFamily: "var(--font-playfair)" }}
-                        >
-                            De scripts a tu primera app web real
-                        </h2>
-                        <p className="text-xs text-muted leading-relaxed max-w-md">
-                            FastAPI · Streamlit · Supabase · Docker · IA. Proyecto completo en 14 días.
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-4 flex-shrink-0">
-                        <div className="text-right">
-                            <p className="text-2xl font-black text-muted" style={{ fontFamily: "var(--font-playfair)" }}>147€</p>
+                <div className="flex flex-col gap-4">
+                    <Link
+                        href="/maestro-webapps"
+                        className="group flex flex-col md:flex-row md:items-center justify-between gap-6 border border-border rounded-xl p-6 bg-surface transition-[border-color,transform] duration-300 ease-out-strong hover:border-accent/50 hover:-translate-y-1 active:scale-[0.99]"
+                    >
+                        <div className="flex items-center gap-5">
+                            <div className="relative w-20 h-20 md:w-24 md:h-24 flex-shrink-0 rounded-xl overflow-hidden border border-border">
+                                <Image
+                                    src={COVER}
+                                    alt="Tu Primera WebApp con Python"
+                                    fill
+                                    sizes="96px"
+                                    className="object-cover"
+                                />
+                            </div>
+                            <div className="flex flex-col gap-2">
+                                <span className="text-xs tracking-widest uppercase text-accent">Python Web Dev</span>
+                                <h2
+                                    className="text-xl font-bold text-foreground group-hover:text-accent transition-colors duration-200"
+                                    style={{ fontFamily: "var(--font-playfair)" }}
+                                >
+                                    Tu Primera WebApp con Python
+                                </h2>
+                                <p className="text-xs text-muted leading-relaxed max-w-md">
+                                    FastAPI · Streamlit · Supabase · Docker · IA. Proyecto completo en 14 días.
+                                </p>
+                            </div>
                         </div>
-                        <span className="text-xs tracking-widest uppercase px-4 py-2 rounded border border-border text-muted cursor-default">
-                            Acceso cerrado
-                        </span>
-                    </div>
+                        <div className="flex items-center gap-4 flex-shrink-0">
+                            <div className="text-right">
+                                <p className="text-2xl font-black text-foreground" style={{ fontFamily: "var(--font-playfair)" }}>147€ <span className="text-[10px] tracking-widest uppercase text-muted font-normal" style={{ fontFamily: "var(--font-ibm-mono)" }}>+ IVA</span></p>
+                            </div>
+                            <span className="text-xs tracking-widest uppercase px-4 py-2 rounded border border-accent/40 text-accent group-hover:bg-accent group-hover:text-background transition-colors duration-200">
+                                Ver el curso →
+                            </span>
+                        </div>
+                    </Link>
+
+                    <Link
+                        href={community.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex flex-col md:flex-row md:items-center justify-between gap-6 border border-border rounded-xl p-6 bg-surface transition-[border-color,transform] duration-300 ease-out-strong hover:border-accent/50 hover:-translate-y-1 active:scale-[0.99]"
+                    >
+                        <div className="flex items-center gap-5">
+                            <div className="relative w-20 h-20 md:w-24 md:h-24 flex-shrink-0 rounded-xl overflow-hidden border border-border">
+                                <Image
+                                    src={community.image}
+                                    alt={community.name}
+                                    fill
+                                    sizes="96px"
+                                    className="object-cover"
+                                />
+                            </div>
+                            <div className="flex flex-col gap-2">
+                                <span className="text-xs tracking-widest uppercase text-accent">Comunidad</span>
+                                <h2
+                                    className="text-xl font-bold text-foreground group-hover:text-accent transition-colors duration-200"
+                                    style={{ fontFamily: "var(--font-playfair)" }}
+                                >
+                                    {community.name}
+                                </h2>
+                                <p className="text-xs text-muted leading-relaxed max-w-md">
+                                    Roadmap por proyectos, retos mensuales, masterclasses y feedback en una comunidad privada.
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex items-center flex-shrink-0">
+                            <span className="text-xs tracking-widest uppercase px-4 py-2 rounded border border-accent/40 text-accent group-hover:bg-accent group-hover:text-background transition-colors duration-200">
+                                Entrar en Skool →
+                            </span>
+                        </div>
+                    </Link>
                 </div>
             </section>
 
