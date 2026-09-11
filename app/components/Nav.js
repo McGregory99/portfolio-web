@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
-    { href: "/maestro-webapps", label: "Formaciones" },
+    { href: "/formaciones", label: "Formaciones" },
     { href: "/cv", label: "CV" },
     { href: "/creador", label: "Creador" },
     { href: "/proyectos", label: "Proyectos" },
