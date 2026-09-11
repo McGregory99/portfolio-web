@@ -24,7 +24,7 @@ export default function CreadorPage() {
                     desde tutoriales técnicos en profundidad hasta tips del día a día.
                 </p>
             </header>
-            <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {channels.map((ch) => (
                     <SocialChannelCard key={ch.platform} channel={ch} />
                 ))}
