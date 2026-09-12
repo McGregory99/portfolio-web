@@ -17,8 +17,13 @@ const ERRORES = {
   estado_invalido:
     "La petición no se pudo verificar. Vuelve a empezar desde el enlace original.",
   sin_codigo: "GitHub no devolvió el código de autorización. Inténtalo de nuevo.",
-  sin_codigo_acceso:
-    "Te falta el enlace de acceso. Usa el que te llegó al comprar, o el de la comunidad.",
+  sin_prueba:
+    "Te falta el enlace de acceso. Si acabas de comprar, vuelve a la pantalla de confirmación de Stripe.",
+  compra_invalida:
+    "No encontramos esa compra. Si acabas de pagar, espera unos segundos y recarga.",
+  compra_sin_pagar: "Esa compra todavía no figura como pagada. Dale un momento y recarga.",
+  compra_de_otra_cosa: "Esa compra no incluye el Astillero Ship Kit.",
+  stripe_no_responde: "No hemos podido comprobar tu compra ahora mismo. Inténtalo en un momento.",
   codigo_invalido:
     "Ese enlace no es válido. Comprueba que lo has copiado entero, sin cortar el final.",
   codigo_usado:
@@ -37,15 +42,19 @@ const ERRORES = {
  * la inicio esta persona desde esta pagina, y se rechaza. Sin esto, alguien
  * podria hacer que canjearas SU codigo de autorizacion.
  *
- * El codigo de acceso viaja en su propia cookie httpOnly, no por la URL de
- * vuelta: asi no queda en el historial del navegador ni en los logs de
- * ningun intermediario, y no se puede cambiar por otro a mitad del camino.
+ * La prueba de acceso —la compra o el codigo— viaja en su propia cookie
+ * httpOnly, no por la URL de vuelta: asi no queda en el historial del
+ * navegador ni en los logs de ningun intermediario, y no se puede cambiar por
+ * otra a mitad del camino.
  */
 async function empezar(formData) {
   "use server";
 
-  const codigo = String(formData.get("codigo") ?? "").trim();
-  if (!codigo) redirect("/acceso?error=sin_codigo_acceso");
+  // "s" es una compra de Stripe, "c" un codigo de comunidad. El tipo viaja
+  // junto al valor porque cada uno se comprueba de forma distinta.
+  const tipo = String(formData.get("tipo") ?? "").trim();
+  const valor = String(formData.get("valor") ?? "").trim();
+  if (!valor || !["s", "c"].includes(tipo)) redirect("/acceso?error=sin_prueba");
 
   const state = crypto.randomBytes(16).toString("hex");
   const galletas = await cookies();
@@ -57,7 +66,7 @@ async function empezar(formData) {
     path: "/",
   };
   galletas.set("oauth_state", state, opciones);
-  galletas.set("acceso_codigo", codigo, opciones);
+  galletas.set("acceso_prueba", `${tipo}:${valor}`, opciones);
 
   // La URL de retorno se calcula desde el host de esta peticion, no se deja al
   // valor por defecto de la OAuth App. Si se omite, GitHub usa la primera URL
@@ -90,10 +99,10 @@ function SinEnlace() {
 
       <ul className="mt-6 flex flex-col gap-4 text-sm">
         <li className="rounded border border-border p-4">
-          <p className="font-medium">Si has comprado el kit</p>
+          <p className="font-medium">Si acabas de comprar el kit</p>
           <p className="mt-1 leading-relaxed opacity-70">
-            Te llegó por correo justo después de pagar. Busca el asunto del
-            Astillero; mira también en spam.
+            Stripe te trae aquí solo al terminar el pago. Si cerraste esa
+            pantalla, vuelve a abrir el enlace de confirmación.
           </p>
         </li>
         <li className="rounded border border-border p-4">
@@ -117,7 +126,15 @@ function SinEnlace() {
 }
 
 export default async function Acceso({ searchParams }) {
-  const { error, c: codigo } = await searchParams;
+  const { error, s: compra, c: codigo } = await searchParams;
+
+  // La compra manda sobre el codigo: quien llega de Stripe viene con su
+  // recibo, y ese se comprueba de verdad.
+  const prueba = compra
+    ? { tipo: "s", valor: compra }
+    : codigo
+      ? { tipo: "c", valor: codigo }
+      : null;
 
   return (
     <main className="flex min-h-dvh items-center justify-center px-6 py-16">
@@ -135,7 +152,7 @@ export default async function Acceso({ searchParams }) {
           </p>
         )}
 
-        {codigo ? (
+        {prueba ? (
           <>
             <p className="mt-3 text-sm leading-relaxed opacity-70">
               Conecta tu cuenta de GitHub y te damos acceso al repositorio. Solo
@@ -143,7 +160,8 @@ export default async function Acceso({ searchParams }) {
             </p>
 
             <form action={empezar} className="mt-8">
-              <input type="hidden" name="codigo" value={codigo} />
+              <input type="hidden" name="tipo" value={prueba.tipo} />
+              <input type="hidden" name="valor" value={prueba.valor} />
               <button
                 type="submit"
                 className="flex w-full items-center justify-center gap-2.5 rounded bg-foreground px-4 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -156,6 +174,7 @@ export default async function Acceso({ searchParams }) {
             </form>
 
             <p className="mt-6 text-xs leading-relaxed opacity-50">
+              {prueba.tipo === "s" && "Comprobaremos tu compra al continuar. "}
               Después tendrás que aceptar la invitación en GitHub. Te lo ponemos
               a un clic.
             </p>

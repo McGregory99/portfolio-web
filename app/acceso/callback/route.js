@@ -4,13 +4,14 @@
  *   1. comprobar el `state` anti-CSRF
  *   2. canjear el codigo de GitHub por un token de la persona
  *   3. preguntarle a GitHub quien es
- *   4. comprobar que su codigo de acceso da derecho a entrar, e invitarla
+ *   4. comprobar que su prueba de acceso —la compra o el codigo— da derecho
+ *      a entrar, e invitarla
  *
  * Todo en el servidor. El canje requiere el client secret, que en el navegador
  * permitiria a cualquiera suplantar a esta aplicacion.
  *
- * Ojo con el orden del paso 4: la identidad se averigua ANTES de gastar el
- * codigo de acceso, porque el codigo es de un solo uso y un fallo al
+ * Ojo con el orden del paso 4: la identidad se averigua ANTES de comprobar la
+ * prueba. Un codigo de compra puede ser de un solo uso, y un fallo al
  * identificar a la persona no puede quemarlo.
  */
 import { cookies } from "next/headers";
@@ -40,11 +41,19 @@ export async function GET(request) {
     return alError(request, "estado_invalido");
   }
   // De un solo uso: se borran en cuanto se leen.
-  const codigoAcceso = galletas.get("acceso_codigo")?.value;
+  const guardado = galletas.get("acceso_prueba")?.value;
   galletas.delete("oauth_state");
-  galletas.delete("acceso_codigo");
+  galletas.delete("acceso_prueba");
 
-  if (!codigoAcceso) return alError(request, "sin_codigo_acceso");
+  if (!guardado) return alError(request, "sin_prueba");
+
+  // Formato "tipo:valor". Solo se parte por el PRIMER dos puntos: el valor
+  // puede contenerlos y partirlo entero lo romperia.
+  const separador = guardado.indexOf(":");
+  const prueba = {
+    tipo: guardado.slice(0, separador),
+    valor: guardado.slice(separador + 1),
+  };
 
   let usuario;
   try {
@@ -66,7 +75,7 @@ export async function GET(request) {
 
   let estado;
   try {
-    estado = await concederAcceso(codigoAcceso, usuario);
+    estado = await concederAcceso(prueba, usuario);
   } catch (e) {
     if (e instanceof AccesoDenegado) {
       // Motivo accionable: se le dice cual es para que sepa que hacer.
