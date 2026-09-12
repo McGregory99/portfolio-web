@@ -10,10 +10,11 @@ import {
     ArrowUpRight, ArrowDownRight, ArrowDownLeft, ArrowUpLeft,
     Brain, Wrench, Plugs, Layout, Database,
 } from "@phosphor-icons/react/dist/ssr";
+import DosVias from "../components/DosVias";
 import {
     CHECKOUT_URL, PRICE, PRICE_NOTE, GUARANTEE_DAYS, modules, lessonCount,
     forYou, notForYou, includes, technologies, testimonials, faq,
-    timeline, comparison, flywheel, steps,
+    timeline, comparison, flywheel, steps, community,
 } from "../lib/curso";
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -340,34 +341,36 @@ export default function MaestroWebapps() {
                 </Reveal>
             </section>
 
-            {/* ── 10. PRECIO: una sola tarjeta, sin tachados ni cuenta atras ── */}
-            <section id="precio" className="py-20 border-t border-border flex flex-col items-center gap-10">
-                <Reveal className="text-center">
-                    <span className="text-[10px] tracking-widest uppercase text-accent">Precio</span>
-                    <h2 className="text-3xl md:text-5xl font-black leading-tight mt-3" style={display}>
-                        Un pago. Y el curso<br /><span className="italic text-accent">es tuyo para siempre.</span>
-                    </h2>
-                </Reveal>
-                <Reveal className="w-full max-w-md rounded-xl p-8 bg-surface-2 border border-accent/40 shadow-[0_0_0_1px_rgba(87,179,234,0.08),0_32px_80px_-32px_rgba(87,179,234,0.35)] flex flex-col gap-6">
-                    <div>
-                        <p className="text-lg font-bold text-foreground" style={display}>Maestro de Webapps</p>
-                        <p className="text-xs text-muted mt-1">El curso: tu primera webapp con Python.</p>
-                    </div>
-                    <Price />
-                    <ul className="flex flex-col gap-2.5">
-                        {[
-                            `${modules.length} módulos grabados paso a paso`,
-                            ...includes.slice(1).map((i) => i.title),
-                            "Acceso de por vida y actualizaciones",
-                            `Garantía de ${GUARANTEE_DAYS} días sin preguntas`,
-                        ].map((t) => (
-                            <li key={t} className="flex items-start gap-2 text-xs text-muted"><Check size={14} weight="bold" className="text-accent flex-shrink-0 mt-0.5" />{t}</li>
-                        ))}
-                    </ul>
-                    <BuyButton href={CHECKOUT_URL} className="w-full py-4" />
-                    <p className="text-[10px] tracking-widest uppercase text-muted/70 text-center">Pago único. Acceso de por vida.</p>
-                </Reveal>
-            </section>
+            {/* ── 10. PRECIO: dos vias de acceso, el mismo bloque que el kit ── */}
+            <DosVias
+                eyebrow="Acceso"
+                titulo={<>Dos formas de entrar.<br /><span className="italic text-accent">El mismo curso.</span></>}
+                comunidad={{
+                    title: "Desde El Astillero",
+                    desc: "Si estás en la comunidad, el curso entra con tu suscripción.",
+                    price: community.annualPrice,
+                    priceNote: community.annualPrice ? community.priceNote : null,
+                    // Sin precio publico no se inventa uno: se dice que va dentro.
+                    aviso: community.annualPrice ? null : "Incluido en la suscripción anual.",
+                    items: community.perks,
+                    cta: { label: "Ver El Astillero", href: community.url },
+                }}
+                directa={{
+                    title: "Solo el curso",
+                    desc: "Un pago. El curso es tuyo para siempre.",
+                    price: PRICE,
+                    priceNote: PRICE_NOTE,
+                    items: [
+                        `${modules.length} módulos grabados paso a paso`,
+                        ...includes.slice(1).map((i) => i.title),
+                        "Acceso de por vida y actualizaciones",
+                        `Garantía de ${GUARANTEE_DAYS} días sin preguntas`,
+                    ],
+                    cta: { label: "Comprar el curso", href: CHECKOUT_URL },
+                    nota: "Pago único · Acceso de por vida",
+                }}
+                pie={`Garantía de ${GUARANTEE_DAYS} días: si no encaja contigo, te devuelvo el dinero.`}
+            />
 
             {/* ── 11. GARANTIA ── */}
             <section className="pb-20">
