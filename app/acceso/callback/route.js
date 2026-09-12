@@ -1,16 +1,22 @@
 /**
- * Vuelta de GitHub tras autorizar. Aqui pasan las tres cosas:
+ * Vuelta de GitHub tras autorizar. Aqui pasan estas cosas:
  *
- *   1. canjear el codigo por un token de la persona
- *   2. preguntarle a GitHub quien es
- *   3. invitarla al equipo con NUESTRO token de administracion
+ *   1. comprobar el `state` anti-CSRF
+ *   2. canjear el codigo de GitHub por un token de la persona
+ *   3. preguntarle a GitHub quien es
+ *   4. comprobar que su codigo de acceso da derecho a entrar, e invitarla
  *
  * Todo en el servidor. El canje requiere el client secret, que en el navegador
  * permitiria a cualquiera suplantar a esta aplicacion.
+ *
+ * Ojo con el orden del paso 4: la identidad se averigua ANTES de gastar el
+ * codigo de acceso, porque el codigo es de un solo uso y un fallo al
+ * identificar a la persona no puede quemarlo.
  */
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { canjearCodigo, invitarAlEquipo, quienEs } from "@/lib/github";
+import { AccesoDenegado, concederAcceso } from "@/lib/acceso";
+import { canjearCodigo, quienEs } from "@/lib/github";
 
 function alError(request, motivo) {
   return NextResponse.redirect(new URL(`/acceso?error=${motivo}`, request.url));
@@ -33,40 +39,72 @@ export async function GET(request) {
   if (!state || !esperado || state !== esperado) {
     return alError(request, "estado_invalido");
   }
-  // De un solo uso: se borra en cuanto se valida.
+  // De un solo uso: se borran en cuanto se leen.
+  const codigoAcceso = galletas.get("acceso_codigo")?.value;
   galletas.delete("oauth_state");
+  galletas.delete("acceso_codigo");
 
+  if (!codigoAcceso) return alError(request, "sin_codigo_acceso");
+
+  let usuario;
   try {
     const tokenPersona = await canjearCodigo(code);
-    const usuario = await quienEs(tokenPersona);
-    const estado = await invitarAlEquipo(usuario);
-
+    usuario = await quienEs(tokenPersona);
     // El token de la persona no se guarda en ningun sitio: ha cumplido su
     // unica funcion, que era demostrar quien es.
-
-    console.log(
-      JSON.stringify({
-        evento: "acceso_concedido",
-        usuario,
-        estado,
-        ts: new Date().toISOString(),
-      }),
-    );
-
-    const destino = new URL("/acceso/listo", request.url);
-    destino.searchParams.set("u", usuario);
-    destino.searchParams.set("e", estado);
-    return NextResponse.redirect(destino);
   } catch (e) {
-    // Se registra el detalle para ti y se le enseña un mensaje generico: los
-    // errores de GitHub pueden traer informacion que no toca mostrar.
     console.error(
       JSON.stringify({
         evento: "acceso_fallido",
+        fase: "identificacion",
         error: e instanceof Error ? e.message : String(e),
         ts: new Date().toISOString(),
       }),
     );
     return alError(request, "fallo");
   }
+
+  let estado;
+  try {
+    estado = await concederAcceso(codigoAcceso, usuario);
+  } catch (e) {
+    if (e instanceof AccesoDenegado) {
+      // Motivo accionable: se le dice cual es para que sepa que hacer.
+      console.warn(
+        JSON.stringify({
+          evento: "acceso_denegado",
+          usuario,
+          motivo: e.motivo,
+          ts: new Date().toISOString(),
+        }),
+      );
+      return alError(request, e.motivo);
+    }
+    // Se registra el detalle para ti y se le enseña un mensaje generico: los
+    // errores de GitHub pueden traer informacion que no toca mostrar.
+    console.error(
+      JSON.stringify({
+        evento: "acceso_fallido",
+        fase: "invitacion",
+        usuario,
+        error: e instanceof Error ? e.message : String(e),
+        ts: new Date().toISOString(),
+      }),
+    );
+    return alError(request, "fallo");
+  }
+
+  console.log(
+    JSON.stringify({
+      evento: "acceso_concedido",
+      usuario,
+      estado,
+      ts: new Date().toISOString(),
+    }),
+  );
+
+  const destino = new URL("/acceso/listo", request.url);
+  destino.searchParams.set("u", usuario);
+  destino.searchParams.set("e", estado);
+  return NextResponse.redirect(destino);
 }
