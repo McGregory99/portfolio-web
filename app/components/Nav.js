@@ -4,14 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
-    { href: "/formaciones", label: "Formaciones" },
     { href: "/cv", label: "CV" },
-    { href: "/creador", label: "Creador" },
     { href: "/proyectos", label: "Proyectos" },
 ];
 
 export default function Nav() {
     const pathname = usePathname();
+
+    // The home page carries these links in its own top bar.
+    if (pathname === "/") return null;
 
     return (
         <nav className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">

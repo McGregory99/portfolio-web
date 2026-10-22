@@ -95,6 +95,18 @@ body::after {
     animation-delay: calc(50ms + var(--i, 0) * 80ms);
 }
 
+/* Saltito periodico de los iconos de Proyectos, en escalera via --i.
+   El salto ocupa el 1% del ciclo: con 60s dura 600ms. Si se acorta el
+   ciclo, subir ese porcentaje para que el salto no se vuelva brusco. */
+@keyframes hop {
+    0%, 1%, 100% { transform: none; }
+    0.5%         { transform: translateY(-6px); }
+}
+.hop {
+    animation: hop 60s var(--ease-out-strong) infinite;
+    animation-delay: calc(1.5s + var(--i, 0) * 120ms);
+}
+
 /* Movimiento reducido. No se desactiva todo: se conservan opacidad y color
    porque ayudan a comprender, y se elimina solo el desplazamiento. */
 @media (prefers-reduced-motion: reduce) {
