@@ -10,7 +10,6 @@ export default function CVPage() {
     return (
         <main className="max-w-screen-md mx-auto px-6 py-20">
             <header className="mb-14">
-                <p className="text-xs tracking-widest uppercase text-muted mb-3">01 —</p>
                 <h1
                     className="text-5xl md:text-7xl font-black text-foreground leading-none"
                     style={{ fontFamily: "var(--font-playfair)" }}

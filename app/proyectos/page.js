@@ -10,9 +10,8 @@ export const metadata = {
 
 export default function ProyectosPage() {
     return (
-        <main className="max-w-screen-md mx-auto px-6 py-20">
+        <main className="max-w-7xl mx-auto px-6 py-20">
             <header className="mb-14">
-                <p className="text-xs tracking-widest uppercase text-muted mb-3">03 —</p>
                 <h1
                     className="text-5xl md:text-7xl font-black text-foreground leading-none"
                     style={{ fontFamily: "var(--font-playfair)" }}
@@ -24,14 +23,14 @@ export default function ProyectosPage() {
             </header>
 
             {/* Proyectos personales */}
-            <section className="mb-16">
+            <section className="mb-28 md:mb-40">
                 <div className="flex items-center gap-4 mb-8">
                     <p className="text-xs tracking-widest uppercase text-muted">Personales</p>
                     <div className="flex-1 h-px bg-border" />
                 </div>
                 <div className="flex flex-wrap gap-8 justify-start">
-                    {projects.map((p, i) => (
-                        <ProjectItem key={i} project={p} />
+                    {projects.map((p) => (
+                        <ProjectItem key={p.name} project={p} />
                     ))}
                 </div>
             </section>
@@ -42,9 +41,9 @@ export default function ProyectosPage() {
                     <p className="text-xs tracking-widest uppercase text-muted">Clientes</p>
                     <div className="flex-1 h-px bg-border" />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {clientProjects.map((p, i) => (
-                        <ClientProjectItem key={i} project={p} />
+                <div className="flex flex-col gap-20">
+                    {clientProjects.map((p) => (
+                        <ClientProjectItem key={p.client} project={p} />
                     ))}
                 </div>
             </section>

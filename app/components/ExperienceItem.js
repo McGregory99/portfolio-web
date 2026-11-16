@@ -6,8 +6,8 @@ export default function ExperienceItem({ experience }) {
     return (
         <div className="group border border-border rounded-xl p-6 md:p-8 bg-surface hover:border-accent/30 transition-all duration-300">
             <div className="flex gap-5 items-start">
-                <div className="relative w-10 h-10 md:w-12 md:h-12 flex-shrink-0 rounded-lg overflow-hidden border border-border bg-surface-2">
-                    <Image src={image} alt={`${company} logo`} fill className="object-contain p-1.5" />
+                <div className="relative w-10 h-10 md:w-12 md:h-12 flex-shrink-0 rounded-xl overflow-hidden border border-border bg-white">
+                    <Image src={image} alt={`${company} logo`} fill className="object-cover" />
                 </div>
                 <div className="flex-1 min-w-0">
                     <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 mb-4">

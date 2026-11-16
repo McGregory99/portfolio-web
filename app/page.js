@@ -3,7 +3,9 @@ import Link from "next/link";
 import FormacionCard from "./components/FormacionCard";
 import { channels } from "./lib/channels";
 import { formaciones } from "./lib/formaciones";
-import { community } from "./lib/curso";
+import { projects, PROJECT_STATUS } from "./lib/projects";
+import Tip from "./components/Tip";
+import ProjectLink from "./components/ProjectLink";
 
 const socialLinks = [
     { name: "LinkedIn", icon: "/social/linkedin.svg", url: "https://linkedin.com/in/goyocancio" },
@@ -14,13 +16,6 @@ const socialLinks = [
 
 const pageLinks = [
     { href: "/cv", label: "CV" },
-    { href: "/proyectos", label: "Proyectos" },
-];
-
-const projects = [
-    { name: community.name, image: community.image, url: community.url, blurb: "Comunidad en Skool para construir proyectos de software reales y aprender a venderlos." },
-    { name: "Blockhead Apps", image: "/projects_logo/blockheadapp.png", url: "https://blockhead-frontend.vercel.app", blurb: "Sube una foto y conviértela en un personaje estilo Minecraft en segundos." },
-    { name: "Barrel", image: "/projects_logo/barrel.svg", url: "https://barrel.goyocancio.es", label: "Barrel", blurb: "Juegos y apps de Windows en Macs con Apple Silicon. Gratis y open source." },
 ];
 
 function SectionTitle({ children }) {
@@ -104,35 +99,36 @@ export default function Home() {
                 <SectionTitle>Proyectos personales</SectionTitle>
                 <div className="flex flex-wrap gap-4">
                     {projects.map((p, i) => (
-                        <div key={p.url} className="group/tip relative">
-                            <Link
+                        <div key={p.name} className="group/tip relative">
+                            <ProjectLink
                                 style={{ "--i": i }}
                                 href={p.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
                                 aria-label={p.name}
-                                className="hop relative flex w-14 h-14 flex-col items-center justify-center gap-0.5 rounded-2xl overflow-hidden border border-border bg-white transition-transform duration-200 hover:-translate-y-1"
+                                className={`hop relative flex w-14 h-14 flex-col items-center justify-center gap-0.5 rounded-2xl overflow-hidden border bg-white transition-transform duration-200 hover:-translate-y-1 border-border`}
                             >
                                 {p.label ? (
                                     <>
-                                        <Image src={p.image} alt="" width={28} height={28} className="w-7 h-7" />
+                                        <Image src={p.image} alt="" width={28} height={28} className={`w-7 h-7 ${PROJECT_STATUS[p.status]?.logo ?? ""}`} />
                                         <span className="text-[9px] font-bold leading-none text-neutral-900">{p.label}</span>
                                     </>
                                 ) : (
-                                    <Image src={p.image} alt={p.name} fill className="object-contain" />
+                                    <Image src={p.image} alt={p.name} fill className={`object-contain ${p.padded ? "p-2.5" : ""} ${PROJECT_STATUS[p.status]?.logo ?? ""}`} />
                                 )}
-                            </Link>
-                            {/* Anchored left, not centred, so it never overflows the viewport on mobile */}
-                            <span
-                                role="tooltip"
-                                className="pointer-events-none absolute bottom-full left-0 z-10 mb-3 w-56 translate-y-1 rounded-lg border border-border bg-surface px-3 py-2 text-xs leading-snug text-foreground opacity-0 shadow-lg transition duration-150 group-hover/tip:translate-y-0 group-hover/tip:opacity-100 group-focus-within/tip:translate-y-0 group-focus-within/tip:opacity-100"
-                            >
-                                <strong className="block mb-0.5">{p.name}</strong>
-                                <span className="text-muted">{p.blurb}</span>
-                                <span className="absolute left-[22px] top-full border-x-[6px] border-t-[6px] border-x-transparent border-t-[var(--color-border)]" />
-                            </span>
+                            </ProjectLink>
+                            <Tip title={p.name} status={p.status}>{p.blurb}</Tip>
                         </div>
                     ))}
+                    <div className="group/tip relative">
+                        <Link
+                            style={{ "--i": projects.length }}
+                            href="/proyectos"
+                            aria-label="Ver todos los proyectos"
+                            className="hop flex w-14 h-14 items-center justify-center rounded-2xl border border-dashed border-border-strong text-2xl text-muted transition duration-200 hover:-translate-y-1 hover:border-accent hover:text-accent"
+                        >
+                            +
+                        </Link>
+                        <Tip title="Ver todos los proyectos">Proyectos personales y para clientes, con más detalle.</Tip>
+                    </div>
                 </div>
             </section>
 
