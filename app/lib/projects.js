@@ -25,6 +25,6 @@ export const projects = [
     { name: community.name, image: community.image, url: community.url, status: "ready", blurb: "Comunidad en Skool para construir proyectos de software reales y aprender a venderlos." },
     { name: "Barrel", image: "/projects_logo/barrel.svg", url: "https://barrel.goyocancio.es", label: "Barrel", status: "ready", blurb: "Juegos y apps de Windows en Macs con Apple Silicon. Gratis y open source." },
     { name: "0 A.D. en el navegador", image: "/projects_logo/0ad.png", url: "https://github.com/McGregory99/0ad-web", label: "0 A.D.", status: "development", blurb: "El juego de estrategia 0 A.D. portado a WebAssembly: se juega en Chrome sin instalar nada." },
-    { name: "OnAir", image: "/projects_logo/onair.svg", url: "https://github.com/McGregory99/onair", label: "OnAir", status: "development", blurb: "App ligera de macOS para emitir en directo: cámara y pantalla, diseños en un clic y directo a YouTube." },
+    { name: "OnAir", image: "/projects_logo/onair.svg", url: "https://onair.goyocancio.es", label: "OnAir", status: "development", blurb: "App ligera de macOS para emitir en directo: cámara y pantalla, diseños en un clic y directo a YouTube." },
     { name: "Blockhead Apps", image: "/projects_logo/blockheadapp.png", url: null, status: "deprecated", blurb: "Sube una foto y conviértela en un personaje estilo Minecraft en segundos." },
 ];
