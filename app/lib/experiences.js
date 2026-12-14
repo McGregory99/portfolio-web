@@ -44,11 +44,13 @@ export const education = [
         title: "Máster en FinTech",
         place: "Universidad Carlos III de Madrid · Tecnologías aplicadas a las Finanzas",
         period: "2022 - 2023",
+        image: "/cv_logo/uc3m.png",
     },
     {
         title: "Grado en Ingeniería de Telecomunicaciones",
         place: "ETSIT, Universidad de Valladolid · Mención en Telemática",
         period: "2017 - 2022",
+        image: "/company_logo/uva.png",
     },
 ];
 
@@ -57,10 +59,12 @@ export const awards = [
         title: "2.º de España",
         place: "Hackathon Cloudflight Coding Contest",
         period: "2026",
+        image: "/cv_logo/ccc.png",
     },
     {
         title: "2.º de Valladolid",
         place: "Hackathon Cloudflight Coding Contest",
         period: "2023",
+        image: "/cv_logo/ccc.png",
     },
 ];

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import ExperienceItem from "../components/ExperienceItem";
 import { awards, education, experiences } from "../lib/experiences";
 
@@ -60,18 +61,23 @@ function CVSection({ title, items }) {
                 {items.map((item) => (
                     <div
                         key={`${item.title}-${item.period}`}
-                        className="border border-border rounded-xl p-5 md:p-6 bg-surface flex flex-col md:flex-row md:items-baseline md:justify-between gap-1"
+                        className="border border-border rounded-xl p-5 md:p-6 bg-surface flex gap-5 items-start"
                     >
-                        <div>
-                            <h3
-                                className="text-base md:text-lg font-bold text-foreground"
-                                style={{ fontFamily: "var(--font-playfair)" }}
-                            >
-                                {item.title}
-                            </h3>
-                            <p className="text-accent text-sm tracking-wide">{item.place}</p>
+                        <div className="relative w-10 h-10 md:w-12 md:h-12 flex-shrink-0 rounded-xl overflow-hidden border border-border bg-white">
+                            <Image src={item.image} alt={`${item.place} logo`} fill className="object-cover" />
                         </div>
-                        <p className="text-xs text-muted tracking-widest uppercase flex-shrink-0">{item.period}</p>
+                        <div className="flex-1 min-w-0 flex flex-col md:flex-row md:items-baseline md:justify-between gap-1">
+                            <div>
+                                <h3
+                                    className="text-base md:text-lg font-bold text-foreground"
+                                    style={{ fontFamily: "var(--font-playfair)" }}
+                                >
+                                    {item.title}
+                                </h3>
+                                <p className="text-accent text-sm tracking-wide">{item.place}</p>
+                            </div>
+                            <p className="text-xs text-muted tracking-widest uppercase flex-shrink-0">{item.period}</p>
+                        </div>
                     </div>
                 ))}
             </div>
