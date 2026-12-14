@@ -59,12 +59,12 @@ export const awards = [
         title: "2.º de España",
         place: "Hackathon Cloudflight Coding Contest",
         period: "2026",
-        image: "/cv_logo/ccc.png",
+        image: "/cv_logo/cloudflight.png",
     },
     {
         title: "2.º de Valladolid",
         place: "Hackathon Cloudflight Coding Contest",
         period: "2023",
-        image: "/cv_logo/ccc.png",
+        image: "/cv_logo/cloudflight.png",
     },
 ];
