@@ -1,9 +1,9 @@
 import ExperienceItem from "../components/ExperienceItem";
-import { experiences } from "../lib/experiences";
+import { awards, education, experiences } from "../lib/experiences";
 
 export const metadata = {
     title: "CV | Goyo Cancio",
-    description: "Experiencia laboral de Goyo Cancio, Software Engineer.",
+    description: "Experiencia, formación y premios de Goyo Cancio, Software Engineer.",
 };
 
 export default function CVPage() {
@@ -41,6 +41,40 @@ export default function CVPage() {
                     <ExperienceItem key={i} experience={exp} />
                 ))}
             </div>
+            <CVSection title="Formación" items={education} />
+            <CVSection title="Premios" items={awards} />
         </main>
+    );
+}
+
+function CVSection({ title, items }) {
+    return (
+        <section className="mt-16">
+            <h2
+                className="text-3xl md:text-4xl font-black text-foreground mb-6"
+                style={{ fontFamily: "var(--font-playfair)" }}
+            >
+                {title}
+            </h2>
+            <div className="flex flex-col gap-3">
+                {items.map((item) => (
+                    <div
+                        key={`${item.title}-${item.period}`}
+                        className="border border-border rounded-xl p-5 md:p-6 bg-surface flex flex-col md:flex-row md:items-baseline md:justify-between gap-1"
+                    >
+                        <div>
+                            <h3
+                                className="text-base md:text-lg font-bold text-foreground"
+                                style={{ fontFamily: "var(--font-playfair)" }}
+                            >
+                                {item.title}
+                            </h3>
+                            <p className="text-accent text-sm tracking-wide">{item.place}</p>
+                        </div>
+                        <p className="text-xs text-muted tracking-widest uppercase flex-shrink-0">{item.period}</p>
+                    </div>
+                ))}
+            </div>
+        </section>
     );
 }

@@ -10,8 +10,19 @@ export const experiences = [
             "Diseño de pipelines ETL para extracción, análisis y transformación de datos geoespaciales",
             "Procesamiento masivo de datos geoespaciales para proyectos de investigación europeos",
         ],
-        technologies: ["Python", "Remote Sensing", "Streamlit", "Docker"],
+        technologies: ["Python", "Remote Sensing", "Docker"],
         image: "/company_logo/grasp.png",
+    },
+    {
+        title: "Fundador y creador de contenido",
+        company: "El Astillero",
+        period: "2025 - Presente",
+        projects: [
+            "Comunidad privada en Skool para aprender a crear soluciones de software: roadmap por proyectos, retos mensuales, masterclasses y feedback",
+            "Contenido sobre desarrollo de software e IA en YouTube, TikTok e Instagram",
+        ],
+        technologies: ["Skool", "YouTube", "IA"],
+        image: "/formaciones/el-astillero.jpg",
     },
     {
         title: "Ingeniero de Investigación",
@@ -25,5 +36,31 @@ export const experiences = [
         ],
         technologies: ["Python", "Computer Vision", "Machine Learning", "IoT", "Data Science"],
         image: "/company_logo/uva.png",
+    },
+];
+
+export const education = [
+    {
+        title: "Máster en FinTech",
+        place: "Universidad Carlos III de Madrid · Tecnologías aplicadas a las Finanzas",
+        period: "2022 - 2023",
+    },
+    {
+        title: "Grado en Ingeniería de Telecomunicaciones",
+        place: "ETSIT, Universidad de Valladolid · Mención en Telemática",
+        period: "2017 - 2022",
+    },
+];
+
+export const awards = [
+    {
+        title: "2.º de España",
+        place: "Hackathon Cloudflight Coding Contest",
+        period: "2026",
+    },
+    {
+        title: "2.º de Valladolid",
+        place: "Hackathon Cloudflight Coding Contest",
+        period: "2023",
     },
 ];
