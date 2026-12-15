@@ -1,74 +1,9 @@
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { COOKIE, DURACION, comprobarPassword, tieneAcceso } from "@/lib/guia";
-
 export const metadata = {
   title: "Founder Guide | Goyo Cancio",
-  description: "Acceso privado.",
-  // Enlace privado: que no aparezca en buscadores.
+  description: "The practical playbook for building and scaling products without VC, de John Rush.",
+  // Enlace que se comparte a mano: que no aparezca en buscadores.
   robots: { index: false, follow: false },
 };
-
-// Depende de la cookie de cada visita: nunca se cachea.
-export const dynamic = "force-dynamic";
-
-async function entrar(formData) {
-  "use server";
-
-  const valor = comprobarPassword(String(formData.get("password") ?? ""));
-  if (!valor) {
-    // Un segundo por intento fallido: no molesta a quien se equivoca una vez
-    // y hace muy lento probar contraseñas a ciegas.
-    await new Promise((r) => setTimeout(r, 1000));
-    redirect("/founder-guide?error=1");
-  }
-
-  (await cookies()).set(COOKIE, valor, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: DURACION,
-    path: "/founder-guide",
-  });
-  redirect("/founder-guide");
-}
-
-function Formulario({ error }) {
-  return (
-    <>
-      <p className="mt-3 text-sm leading-relaxed text-muted">
-        Esta página es privada. Introduce la contraseña que te he pasado.
-      </p>
-
-      {error && (
-        <p role="alert" className="mt-6 rounded border border-red-500/40 bg-red-500/10 p-3 text-sm">
-          Esa contraseña no es correcta.
-        </p>
-      )}
-
-      <form action={entrar} className="mt-8 flex flex-col gap-3">
-        <label htmlFor="password" className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-          Contraseña
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          autoFocus
-          autoComplete="current-password"
-          className="rounded border border-border bg-surface px-3 py-2.5 text-sm outline-none focus:border-accent"
-        />
-        <button
-          type="submit"
-          className="mt-2 rounded bg-foreground px-4 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          Entrar
-        </button>
-      </form>
-    </>
-  );
-}
 
 const DESCARGAS = [
   {
@@ -112,16 +47,13 @@ function Descargas() {
   );
 }
 
-export default async function FounderGuide({ searchParams }) {
-  const { error } = await searchParams;
-  const acceso = await tieneAcceso();
-
+export default function FounderGuide() {
   return (
     <main className="flex min-h-dvh items-center justify-center px-6 py-16">
       <div className="w-full max-w-md">
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">John Rush</p>
         <h1 className="mt-3 font-display text-3xl font-bold tracking-tight">Founder Guide</h1>
-        {acceso ? <Descargas /> : <Formulario error={Boolean(error)} />}
+        <Descargas />
       </div>
     </main>
   );
